@@ -18,7 +18,9 @@ four checks on every PR/push to `master`, all against GitHub-hosted actions rath
 invoked locally:
 
 - `hassfest.yaml` — validates `manifest.json` and integration structure against Home Assistant core's
-  rules (`home-assistant/actions/hassfest`).
+  rules (`home-assistant/actions/hassfest`). HA core ships its own `intesishome` integration, so
+  hassfest rejects an exact `pyintesishome==X` pin in `manifest.json`: the requirement must be a
+  minimum (`>=X`) that core's own pin still satisfies. `requirements_test.txt` can pin exactly.
 - `lint.yaml` — HACS repository structure validation (`hacs/action`).
 - `claude.yml` — Claude Code Action, triggered by `@claude` mentions in issues/PR comments/reviews.
 - `test.yaml` — installs `requirements_test.txt` and runs `pytest tests/` on Python 3.13.
