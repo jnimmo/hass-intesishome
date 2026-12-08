@@ -18,17 +18,22 @@ four checks on every PR/push to `master`, all against GitHub-hosted actions rath
 invoked locally:
 
 - `hassfest.yaml` — validates `manifest.json` and integration structure against Home Assistant core's
-  rules (`home-assistant/actions/hassfest`).
+  rules (`home-assistant/actions/hassfest`). HA core ships its own `intesishome` integration, so
+  hassfest rejects an exact `pyintesishome==X` pin in `manifest.json`: the requirement must be a
+  minimum (`>=X`) that core's own pin still satisfies. `requirements_test.txt` can pin exactly.
 - `lint.yaml` — HACS repository structure validation (`hacs/action`).
 - `claude.yml` — Claude Code Action, triggered by `@claude` mentions in issues/PR comments/reviews.
-- `test.yaml` — installs `requirements_test.txt` and runs `pytest tests/` on Python 3.13.
+- `test.yaml` — installs `requirements_test.txt` and runs `pytest tests/` on Python 3.14.
+  The harness is pinned in `requirements_test.txt`: unpinned, pip backtracks through hundreds of old
+  harness releases when the newest one needs a newer Python, and the install fails building an
+  ancient numpy. Bump the pin (and the workflow's Python) together.
 
 There is a local `tests/` suite using `pytest-homeassistant-custom-component` (the downstream package
 that back-ports HA core's own test harness — `hass`, `MockConfigEntry`, `snapshot_platform`, etc. —
-for custom components). Run it locally with a Python 3.13 venv:
+for custom components). Run it locally with a Python 3.14 venv:
 
 ```
-python3.13 -m venv .venv && .venv/bin/pip install -r requirements_test.txt
+python3.14 -m venv .venv && .venv/bin/pip install -r requirements_test.txt
 .venv/bin/python -m pytest tests/
 ```
 
