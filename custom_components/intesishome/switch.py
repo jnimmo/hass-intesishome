@@ -28,6 +28,21 @@ class IntesisSwitchEntityDescription(SwitchEntityDescription):
     turn_on_fn: Callable[[IntesisBase, str], Awaitable[bool]]
     turn_off_fn: Callable[[IntesisBase, str], Awaitable[bool]]
     required_property: str
+    # Also accepted in place of required_property: the unknown_uid_<n> key
+    # pyintesishome stores a datapoint under before it has a name for it.
+    fallback_property: str | None = None
+
+
+def _zone_value(controller: IntesisBase, device_id: str, zone: int, uid: int):
+    """Return a zone's raw value under either of the names it can carry.
+
+    pyintesishome names uids 201/202 zone_1/zone_2 from 2.7.0; older releases
+    store them as unknown_uid_201/unknown_uid_202.
+    """
+    device = controller.get_device(device_id) or {}
+    if f"zone_{zone}" in device:
+        return device[f"zone_{zone}"]
+    return device.get(f"unknown_uid_{uid}")
 
 
 SWITCH_TYPES: tuple[IntesisSwitchEntityDescription, ...] = (
@@ -55,8 +70,9 @@ SWITCH_TYPES: tuple[IntesisSwitchEntityDescription, ...] = (
             translation_placeholders={"zone": str(zone)},
             icon="mdi:valve",
             required_property=f"zone_{zone}",
-            is_on_fn=lambda controller, device_id, zone=zone: (
-                controller.get_device_property(device_id, f"zone_{zone}") == 1
+            fallback_property=f"unknown_uid_{uid}",
+            is_on_fn=lambda controller, device_id, zone=zone, uid=uid: (
+                _zone_value(controller, device_id, zone, uid) == 1
             ),
             turn_on_fn=lambda controller, device_id, uid=uid: controller._set_value(
                 device_id, uid, 1
@@ -85,7 +101,11 @@ async def async_setup_entry(
         IntesisSwitch(controller, device_id, ih_device, host, description)
         for device_id, ih_device in (controller.get_devices() or {}).items()
         for description in SWITCH_TYPES
-        if has_device_property(controller, device_id, description.required_property)
+        if any(
+            has_device_property(controller, device_id, prop)
+            for prop in (description.required_property, description.fallback_property)
+            if prop
+        )
     )
 
 

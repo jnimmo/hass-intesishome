@@ -103,3 +103,22 @@ async def test_zone_switch_not_acknowledged_raises(
         await hass.services.async_call(
             SWITCH_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: ZONE_1}, blocking=True
         )
+
+
+async def test_zone_switches_with_unnamed_uids(
+    hass: HomeAssistant, mock_controller: MagicMock, mock_config_entry: MockConfigEntry
+) -> None:
+    """pyintesishome < 2.7.0 stores the zones as unknown_uid_201/202."""
+    device = {**MOCK_DEVICE, "unknown_uid_201": 1, "unknown_uid_202": 0}
+    mock_controller.get_devices.return_value = {MOCK_DEVICE_ID: device}
+    mock_controller.get_device.return_value = device
+    mock_controller._set_value.return_value = True
+    await _setup(hass, mock_config_entry)
+
+    assert hass.states.get(ZONE_1).state == STATE_ON
+    assert hass.states.get(ZONE_2).state == STATE_OFF
+
+    await hass.services.async_call(
+        SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: ZONE_1}, blocking=True
+    )
+    mock_controller._set_value.assert_awaited_once_with(MOCK_DEVICE_ID, 201, 0)
