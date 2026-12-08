@@ -72,6 +72,9 @@
     "switch": {
       "remote_controller_lock": {
         "name": "Remote controller lock"
+      },
+      "zone": {
+        "name": "Zone {zone}"
       }
     }
   }

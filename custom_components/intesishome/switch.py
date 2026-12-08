@@ -13,6 +13,7 @@ from homeassistant.components.switch import (
     SwitchEntityDescription,
 )
 from homeassistant.const import CONF_HOST, EntityCategory
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -46,6 +47,26 @@ SWITCH_TYPES: tuple[IntesisSwitchEntityDescription, ...] = (
         turn_off_fn=lambda controller, device_id: controller._set_value(
             device_id, 12, 0
         ),
+    ),
+    *(
+        IntesisSwitchEntityDescription(
+            key=f"zone_{zone}",
+            translation_key="zone",
+            translation_placeholders={"zone": str(zone)},
+            icon="mdi:valve",
+            required_property=f"zone_{zone}",
+            is_on_fn=lambda controller, device_id, zone=zone: (
+                controller.get_device_property(device_id, f"zone_{zone}") == 1
+            ),
+            turn_on_fn=lambda controller, device_id, uid=uid: controller._set_value(
+                device_id, uid, 1
+            ),
+            turn_off_fn=lambda controller, device_id, uid=uid: controller._set_value(
+                device_id, uid, 0
+            ),
+        )
+        # Zones (dampers): 0 is closed, 1 is open.
+        for zone, uid in ((1, 201), (2, 202))
     ),
 )
 
@@ -93,8 +114,18 @@ class IntesisSwitch(IntesisEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
-        await self.entity_description.turn_on_fn(self._controller, self._device_id)
+        if not await self.entity_description.turn_on_fn(
+            self._controller, self._device_id
+        ):
+            raise HomeAssistantError(
+                f"IntesisHome did not acknowledge turning on {self.entity_id}"
+            )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
-        await self.entity_description.turn_off_fn(self._controller, self._device_id)
+        if not await self.entity_description.turn_off_fn(
+            self._controller, self._device_id
+        ):
+            raise HomeAssistantError(
+                f"IntesisHome did not acknowledge turning off {self.entity_id}"
+            )
