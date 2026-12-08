@@ -1,18 +1,19 @@
 # serializer version: 1
 # name: test_entities[climate.mock_device-entry]
   EntityRegistryEntrySnapshot({
-    'aliases': set({
-    }),
+    'aliases': list([
+      None,
+    ]),
     'area_id': None,
     'capabilities': dict({
-      'fan_modes': list([
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
         'auto',
         'quiet',
         'low',
         'medium',
         'high',
       ]),
-      'hvac_modes': list([
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
         <HVACMode.HEAT_COOL: 'heat_cool'>,
         <HVACMode.HEAT: 'heat'>,
         <HVACMode.COOL: 'cool'>,
@@ -20,22 +21,22 @@
         <HVACMode.FAN_ONLY: 'fan_only'>,
         <HVACMode.OFF: 'off'>,
       ]),
-      'max_temp': 30.0,
-      'min_temp': 18.0,
-      'preset_modes': list([
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 30.0,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 18.0,
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
         'eco',
         'comfort',
         'boost',
       ]),
-      'swing_horizontal_modes': list([
+      <ClimateEntityCapabilityAttribute.SWING_HORIZONTAL_MODES: 'swing_horizontal_modes'>: list([
         'off',
         'Swing',
       ]),
-      'swing_modes': list([
+      <ClimateEntityCapabilityAttribute.SWING_MODES: 'swing_modes'>: list([
         'off',
         'Swing',
       ]),
-      'target_temp_step': 1.0,
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
     }),
     'config_entry_id': <ANY>,
     'config_subentry_id': <ANY>,
@@ -70,17 +71,17 @@
 # name: test_entities[climate.mock_device-state]
   StateSnapshot({
     'attributes': ReadOnlyDict({
-      'current_temperature': 24.0,
-      'fan_mode': 'quiet',
-      'fan_modes': list([
+      <ClimateEntityStateAttribute.CURRENT_TEMPERATURE: 'current_temperature'>: 24.0,
+      <ClimateEntityStateAttribute.FAN_MODE: 'fan_mode'>: 'quiet',
+      <ClimateEntityCapabilityAttribute.FAN_MODES: 'fan_modes'>: list([
         'auto',
         'quiet',
         'low',
         'medium',
         'high',
       ]),
-      'friendly_name': 'MOCK DEVICE',
-      'hvac_modes': list([
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'MOCK DEVICE',
+      <ClimateEntityCapabilityAttribute.HVAC_MODES: 'hvac_modes'>: list([
         <HVACMode.HEAT_COOL: 'heat_cool'>,
         <HVACMode.HEAT: 'heat'>,
         <HVACMode.COOL: 'cool'>,
@@ -88,29 +89,29 @@
         <HVACMode.FAN_ONLY: 'fan_only'>,
         <HVACMode.OFF: 'off'>,
       ]),
-      'icon': 'mdi:snowflake',
-      'max_temp': 30.0,
-      'min_temp': 18.0,
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:snowflake',
+      <ClimateEntityCapabilityAttribute.MAX_TEMP: 'max_temp'>: 30.0,
+      <ClimateEntityCapabilityAttribute.MIN_TEMP: 'min_temp'>: 18.0,
       'outdoor_temp': 26.0,
-      'preset_mode': 'eco',
-      'preset_modes': list([
+      <ClimateEntityStateAttribute.PRESET_MODE: 'preset_mode'>: 'eco',
+      <ClimateEntityCapabilityAttribute.PRESET_MODES: 'preset_modes'>: list([
         'eco',
         'comfort',
         'boost',
       ]),
-      'supported_features': <ClimateEntityFeature: 953>,
-      'swing_horizontal_mode': 'off',
-      'swing_horizontal_modes': list([
+      <EntityStateAttribute.SUPPORTED_FEATURES: 'supported_features'>: <ClimateEntityFeature: 953>,
+      <ClimateEntityStateAttribute.SWING_HORIZONTAL_MODE: 'swing_horizontal_mode'>: 'off',
+      <ClimateEntityCapabilityAttribute.SWING_HORIZONTAL_MODES: 'swing_horizontal_modes'>: list([
         'off',
         'Swing',
       ]),
-      'swing_mode': 'off',
-      'swing_modes': list([
+      <ClimateEntityStateAttribute.SWING_MODE: 'swing_mode'>: 'off',
+      <ClimateEntityCapabilityAttribute.SWING_MODES: 'swing_modes'>: list([
         'off',
         'Swing',
       ]),
-      'target_temp_step': 1.0,
-      'temperature': 21.0,
+      <ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP: 'target_temp_step'>: 1.0,
+      <ClimateEntityStateAttribute.TARGET_TEMPERATURE: 'temperature'>: 21.0,
     }),
     'context': <ANY>,
     'entity_id': 'climate.mock_device',
